@@ -1,0 +1,43 @@
+module dff_gate(
+    input D,
+    input clk,
+    output Q);
+wire Dn;
+wire S1,R1;
+wire S2,R2;
+wire Qm,Qmn;
+not g1(Dn,D);
+nand g2(S1,D,clk);
+nand g3(R1,Dn,clk);
+nand g4(Qm,S1,Qmn);
+nand g5(Qmn,R1,Qm);
+nand g6(S2,Qm,~clk);
+nand g7(R2,Qmn,~clk);
+nand g8(Q,S2,Qn);
+nand g9(Qn,R2,Q);
+endmodule
+
+module tb;
+reg D;
+reg clk;
+wire Q;
+dff_gate uut(
+    .D(D),
+    .clk(clk),
+    .Q(Q));
+initial begin
+    $dumpfile("dump.vcd");
+    $dumpvars(0,tb);
+    clk = 0;
+    D = 0;
+    #10 D = 1;
+    #10 D = 0;
+    #10 D = 1;
+    #10 D = 0;
+#10 $finish;
+end
+always #5 clk = ~clk;
+initial begin
+    $monitor("Time=%0t | CLK=%b D=%b Q=%b",$time,clk,D,Q);
+end
+endmodule
